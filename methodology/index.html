@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How this works and sources | Smoked Today</title>
+<meta name="description" content="How Smoked Today turns PM2.5 air pollution into cigarettes, what the numbers can and can't tell you, and where the data comes from.">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><b>Smoked</b> Today</a>
+  <a class="toplink" href="/">Find your city</a>
+</header>
+<main class="prose">
+<h1>How this works</h1>
+
+<p>Fine particles in the air, called PM2.5, get deep into the lungs and bloodstream. They are the air pollutant most strongly linked to heart disease, stroke, lung cancer and early death. Smoking cigarettes harms the body in many of the same ways.</p>
+
+<p>In 2015 the climate research group Berkeley Earth compared the two. By comparing the deaths each causes, they arrived at a rule of thumb:</p>
+<p class="big">Breathing 22 µg/m³ of PM2.5 for 24 hours ≈ smoking 1 cigarette.</p>
+<p>So the number of cigarettes for a day is that day's 24-hour average PM2.5 divided by 22. A day averaging 110 µg/m³ is about 5 cigarettes. Source: R. A. Muller and E. A. Muller, <a href="https://berkeleyearth.org/air-pollution-and-cigarette-equivalence/" rel="noopener"><em>Air Pollution and Cigarette Equivalence</em></a>, Berkeley Earth.</p>
+
+<h2>The numbers on this site</h2>
+<ul>
+  <li><strong>Today's number</strong> adds up the hourly PM2.5 for your city since local midnight. It counts the current hour in proportion to how much of it has passed, then divides by 24 and by 22. It goes up through the day, and at midnight it equals the full day's cigarettes.</li>
+  <li><strong>Yesterday's number</strong> is the 24-hour average PM2.5 for yesterday (local time), divided by 22.</li>
+  <li><strong>This winter so far</strong> adds up the daily numbers since 1 October.</li>
+  <li><strong>Hourly values come from a computer model, not from monitors.</strong> The model is the Copernicus Atmosphere Monitoring Service (CAMS) forecast, served by Open-Meteo. Today's hours come from the latest forecast. Past days use the model's first hours of each run. The data is refreshed once a day, shortly after the CAMS run is published.</li>
+</ul>
+
+<h2>Caveats: read before quoting a number</h2>
+<ul>
+  <li><strong>These are model estimates.</strong> CAMS works on a grid of about 45 km (about 11 km over Europe). It can't see a busy road, a nearby fire or a clean park. Nearby towns in the same grid cell show the same number.</li>
+  <li><strong>The model often reads lower than ground monitors in North India in winter.</strong> Delhi, the Indo-Gangetic Plain and Lahore are the worst cases. Official monitors (CPCB) in these places often show higher PM2.5 than CAMS. The real number in those places may well be <em>higher</em> than shown here.</li>
+  <li><strong>Desert dust counts as PM2.5 here.</strong> Cities in the Gulf, the Sahel and other dry regions can show high numbers on dusty days. Dust is a different mix of particles from smoke, and the cigarette rule was not built for it.</li>
+  <li><strong>The cigarette comparison is about health risk on average, not chemistry.</strong> Polluted air doesn't contain nicotine, and cigarette smoke has toxins outdoor air doesn't. The rule also assumes the risk adds up in a straight line with dose, which is a simplification.</li>
+  <li><strong>It assumes you're outdoors all day.</strong> Indoor air, air purifiers, masks and time spent away from the city all change what you actually breathe.</li>
+  <li><strong>This is not medical advice.</strong> For alerts and official air-quality readings, use your national agency (in India, CPCB's National AQI).</li>
+</ul>
+
+<h2>Sources and credits</h2>
+<ul>
+  <li><strong>Air-quality data:</strong> <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> Air Quality API, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. Open-Meteo's hourly values have been converted to daily averages and cigarette equivalents.</li>
+  <li><strong>Atmospheric model:</strong> Generated using Copernicus Atmosphere Monitoring Service information, {{year}}. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. This covers the global atmospheric composition forecast and, for Europe, the European air quality ensemble forecast (METEO FRANCE, Ineris, Aarhus University, Norwegian Meteorological Institute, Jülich Institut für Energie- und Klimaforschung, Institute of Environmental Protection – National Research Institute, TNO, Swedish Meteorological and Hydrological Institute, Finnish Meteorological Institute, Italian National Agency for New Technologies, Energy and Sustainable Economic Development, Barcelona Supercomputing Center). See <a href="https://atmosphere.copernicus.eu/" rel="noopener">atmosphere.copernicus.eu</a>.</li>
+  <li><strong>Cities:</strong> <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. The list covers Indian cities with at least 100,000 people and world cities with at least 1 million.</li>
+  <li><strong>Map:</strong> Made with <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> (public domain). The globe shows land outlines only, with no national borders.</li>
+  <li><strong>Cigarette equivalence:</strong> <a href="https://berkeleyearth.org/air-pollution-and-cigarette-equivalence/" rel="noopener">Berkeley Earth</a>.</li>
+  <li><strong>Software:</strong> <a href="https://d3js.org/" rel="noopener">d3-geo</a> and <a href="https://github.com/topojson/topojson-client" rel="noopener">topojson-client</a> (ISC licence). Fonts: Big Shoulders Display and Public Sans (SIL Open Font License).</li>
+</ul>
+
+<h2>About</h2>
+<p>A free, non-commercial project with no ads, no tracking and no affiliate links. Your location is used only in your browser to find the nearest city, and it is never sent anywhere.</p>
+</main>
+<footer class="foot"><p><a href="/">← Back to your city</a></p></footer>
+</body>
+</html>

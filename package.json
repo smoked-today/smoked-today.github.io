@@ -1,0 +1,37 @@
+{
+  "name": "smoked-today",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "cities": "node scripts/build-cities.ts",
+    "backfill": "node scripts/backfill.ts",
+    "daily": "node scripts/daily.ts",
+    "generate": "node scripts/generate.ts",
+    "dev": "vite",
+    "build": "node scripts/generate.ts && vite build && node scripts/og.ts && node scripts/pages.ts",
+    "typecheck": "tsc --noEmit",
+    "og": "node scripts/og.ts",
+    "land-lo": "node scripts/land-lo.ts 0.25"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-simplify": "^3.0.3",
+    "satori": "^0.64.3",
+    "topojson-simplify": "^3.0.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0"
+  }
+}

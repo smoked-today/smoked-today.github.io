@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smoked today globe preview</title>
+<meta name="claude:search" content="A preview of a night-time globe where every city glows like an ember, sized by how many cigarettes' worth of polluted air was breathed there that day. Drag to spin, tap a city to read its number, and play a time-lapse of the smog season. Looks like satellite night-lights imagery, filled with sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a public-health alarm seen from orbit; quiet chrome, one loud number
+   IDEA: satellite night-lights imagery, except the lights are embers and smoke
+   PICTURE: a large dark globe with additive ember glows and smog drifting east
+   COLOUR and TYPE: night #05070c, land #161e29, ember #ff6a2b, hot core #ffd9b0, cool #9fc3dd; Big Shoulders Display + Public Sans
+   LAYOUT: full-bleed stage, readout top-left, time-lapse rail at the bottom, ranking at right on wide screens and below on narrow ones */
+:root{color-scheme:dark;--bg:#05070c;--ink:#e9edf2;--mute:#8f99a8;--line:rgba(233,237,242,.12);--ember:#ff6a2b;--hot:#ffd9b0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{position:relative}
+.stage{position:relative;height:min(100svh,900px);min-height:600px;overflow:hidden;background:radial-gradient(120% 90% at 58% 48%,#0b1321 0%,#070a12 48%,#05070c 78%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#gl{cursor:grab;touch-action:none}
+#gl.drag{cursor:grabbing}
+.read{position:absolute;left:max(4vw,18px);top:clamp(18px,4vh,40px);pointer-events:none;max-width:21rem;text-shadow:0 2px 18px rgba(5,7,12,.9)}
+.brand{font:800 20px/1 "Big Shoulders Display",sans-serif;letter-spacing:.02em;color:var(--mute);margin:0 0 clamp(20px,6vh,56px)}
+.brand b{color:var(--ink)}
+.city{font:800 clamp(34px,4.6vw,52px)/1 "Big Shoulders Display",sans-serif;margin:0}
+.num{font:800 clamp(88px,12vw,168px)/.88 "Big Shoulders Display",sans-serif;color:var(--ember);font-variant-numeric:tabular-nums lining-nums;margin:.06em 0 .1em}
+.lbl{margin:0;font-size:17px;max-width:20rem;text-wrap:balance}
+.sub{margin:.4rem 0 0;color:var(--mute);font-size:15px}
+.note{margin:.9rem 0 0;color:var(--mute);font-size:13px}
+.tip{position:absolute;pointer-events:none;background:rgba(9,13,21,.94);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap;display:none}
+.tip b{font-weight:600}
+</style>
+<div class="wrap">
+<section class="stage" id="stage">
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="gl" role="img" aria-label="Spinning globe with a glowing ember on each city, sized by cigarettes' worth of air breathed that day"></canvas>
+<div class="read" aria-live="polite">
+<p class="brand"><b>Smoked</b> today</p>
+<h1 class="city" id="rc">Delhi</h1>
+<p class="num" id="rn">&nbsp;</p>
+<p class="lbl" id="rl">cigarettes' worth of air</p>
+<p class="sub" id="rs">&nbsp;</p>
+<p class="note">Sample values for this preview, not real readings</p>
+</div>
+<div class="tip" id="tip"></div>
+<style>
+.rail{position:absolute;left:0;right:0;bottom:0;padding:28px max(4vw,18px) clamp(16px,3vh,30px);display:flex;align-items:center;gap:16px;background:linear-gradient(to top,rgba(5,7,12,.95) 30%,rgba(5,7,12,0))}
+.play{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,106,43,.65);background:rgba(255,106,43,.14);display:grid;place-items:center;cursor:pointer;padding:0}
+.play:hover{background:rgba(255,106,43,.26)}
+.play svg{width:20px;height:20px;fill:var(--hot)}
+.track{flex:1}
+.track input{width:100%;accent-color:var(--ember);height:28px;margin:0;cursor:pointer}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mute)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.date{flex:none;font:800 30px/1 "Big Shoulders Display",sans-serif;min-width:4.4ch;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<div class="rail">
+<button class="play" id="pp" aria-label="Play the season"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+<div class="track"><input type="range" id="sl" min="0" max="70" step="0.01" value="70" aria-label="Day of the season"><div class="ticks"><span style="left:0">Oct 1</span><span style="left:44.3%">Nov 1</span><span style="left:85.7%">Dec 1</span></div></div>
+<div class="date" id="dt">Dec 10</div>
+</div>
+</section>
+<style>
+.rank{padding:26px max(4vw,18px) 8px;max-width:36rem}
+.rank h2{font:800 26px/1.1 "Big Shoulders Display",sans-serif;margin:0 0 10px}
+.rank ol{list-style:none;margin:0;padding:0}
+.row{width:100%;display:grid;grid-template-columns:1.5em minmax(0,1fr) auto;align-items:baseline;column-gap:10px;padding:10px 4px 9px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:44px}
+.row:hover{background:rgba(255,255,255,.03)}
+.row.on .c{color:var(--hot)}
+.row .n{color:var(--mute);font-variant-numeric:tabular-nums}
+.row .v{font:800 24px/1 "Big Shoulders Display",sans-serif;font-variant-numeric:tabular-nums}
+.row .bar{grid-column:2/4;height:3px;border-radius:2px;background:rgba(255,106,43,.14);margin-top:7px}
+.row .bar i{display:block;height:100%;border-radius:2px;background:var(--ember)}
+@media(min-width:1180px){.rank{position:absolute;right:max(3vw,24px);top:50%;transform:translateY(-58%);width:18.5rem;padding:0}}
+</style>
+<section class="rank">
+<h2 id="rh">Heaviest air</h2>
+<ol id="ol"></ol>
+</section>
+</div>
+<style>
+.how{padding:22px max(4vw,18px) 44px;max-width:44rem;color:var(--mute);font-size:15px}
+.how p{margin:0}
+</style>
+<section class="how"><p>A day spent breathing air with 22 µg/m³ of PM2.5 is roughly one cigarette, a rule of thumb from Berkeley Earth. Every value on this page is simulated so you can judge the look and feel; the real site would draw on daily model data from Open-Meteo and CAMS.</p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+{
+const C=[["Delhi",28.61,77.21,210,1],["Ghaziabad",28.67,77.45,220,1],["Noida",28.54,77.39,200,1],["Gurugram",28.46,77.03,180,1],["Faridabad",28.41,77.32,190,1],["Meerut",28.98,77.71,180,1],["Agra",27.18,78.01,150,1],["Lucknow",26.85,80.95,160,1],["Kanpur",26.45,80.33,170,1],["Prayagraj",25.44,81.85,140,1],["Varanasi",25.32,83.0,140,1],["Patna",25.59,85.14,170,1],["Chandigarh",30.73,76.78,110,1],["Ludhiana",30.9,75.85,130,1],["Amritsar",31.63,74.87,130,1],["Dehradun",30.32,78.03,80,1],["Jaipur",26.91,75.79,100,1],["Jodhpur",26.24,73.02,90,2],["Ahmedabad",23.02,72.57,85,2],["Surat",21.17,72.83,70,2],["Mumbai",19.08,72.88,70,2],["Pune",18.52,73.86,65,2],["Nagpur",21.15,79.09,75,2],["Indore",22.72,75.86,70,2],["Bhopal",23.26,77.41,80,2],["Raipur",21.25,81.63,75,2],["Ranchi",23.34,85.31,85,1],["Kolkata",22.57,88.36,110,1],["Bhubaneswar",20.3,85.82,70,2],["Guwahati",26.14,91.74,75,2],["Hyderabad",17.39,78.49,55,0],["Visakhapatnam",17.69,83.22,50,0],["Bengaluru",12.97,77.59,40,0],["Chennai",13.08,80.27,40,0],["Kochi",9.93,76.27,30,0],["Thiruvananthapuram",8.52,76.94,25,0],["Srinagar",34.08,74.8,70,2],["Shimla",31.1,77.17,35,2],["Lahore",31.55,74.34,230,1],["Faisalabad",31.42,73.08,200,1],["Islamabad",33.68,73.05,90,1],["Peshawar",34.01,71.58,150,1],["Karachi",24.86,67.0,80,2],["Dhaka",23.81,90.41,180,1],["Chittagong",22.36,91.78,100,1],["Kathmandu",27.72,85.32,100,1],["Colombo",6.93,79.86,35,0],["Kabul",34.56,69.21,90,2],["Beijing",39.9,116.4,45,2],["Shanghai",31.23,121.47,40,2],["Chengdu",30.57,104.07,65,2],["Xi'an",34.34,108.94,80,2],["Wuhan",30.59,114.31,60,2],["Guangzhou",23.13,113.26,30,2],["Shenyang",41.8,123.43,60,2],["Urumqi",43.83,87.62,70,2],["Hong Kong",22.32,114.17,25,2],["Ulaanbaatar",47.89,106.91,120,2],["Seoul",37.57,126.98,30,2],["Tokyo",35.68,139.69,12,2],["Bangkok",13.76,100.5,45,2],["Hanoi",21.03,105.85,70,2],["Ho Chi Minh City",10.82,106.63,35,0],["Yangon",16.84,96.17,50,2],["Jakarta",-6.21,106.85,45,0],["Manila",14.6,120.98,25,0],["Kuala Lumpur",3.14,101.69,25,0],["Singapore",1.35,103.82,15,0],["Tehran",35.69,51.39,50,2],["Dubai",25.2,55.27,45,0],["Riyadh",24.71,46.68,50,0],["Baghdad",33.31,44.36,55,0],["Cairo",30.04,31.24,60,2],["Istanbul",41.01,28.98,25,2],["Lagos",6.52,3.38,60,2],["Kinshasa",-4.44,15.27,50,0],["Accra",5.6,-0.19,45,2],["Nairobi",-1.29,36.82,20,0],["Johannesburg",-26.2,28.05,25,0],["Addis Ababa",9.03,38.74,30,0],["Dakar",14.72,-17.47,40,2],["Khartoum",15.5,32.56,50,0],["London",51.51,-0.13,10,2],["Paris",48.86,2.35,12,2],["Berlin",52.52,13.4,12,2],["Madrid",40.42,-3.7,10,2],["Rome",41.9,12.5,15,2],["Milan",45.46,9.19,30,2],["Warsaw",52.23,21.01,25,2],["Krakow",50.06,19.94,30,2],["Moscow",55.76,37.62,15,2],["Athens",37.98,23.73,15,2],["Stockholm",59.33,18.07,6,2],["Kyiv",50.45,30.52,18,2],["Belgrade",44.79,20.45,35,2],["Sarajevo",43.86,18.41,45,2],["New York",40.71,-74.01,8,2],["Los Angeles",34.05,-118.24,12,0],["Chicago",41.88,-87.63,9,2],["Houston",29.76,-95.37,10,0],["Denver",39.74,-104.99,7,2],["Toronto",43.65,-79.38,7,2],["Mexico City",19.43,-99.13,25,0],["Bogota",4.71,-74.07,15,0],["Lima",-12.05,-77.04,30,0],["Sao Paulo",-23.55,-46.63,15,0],["Santiago",-33.45,-70.67,30,0],["Buenos Aires",-34.6,-58.38,10,0],["Sydney",-33.87,151.21,6,0],["Melbourne",-37.81,144.96,6,0],["Auckland",-36.85,174.76,5,0]];
+const N=C.length,D=71;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const prof=(s,d)=>s===1?(d<38?.35+.95*Math.pow(d/38,1.5):d<55?1.3-.3*(d-38)/17:1+.05*Math.sin(d/3)):s===2?.7+.3*d/70:.9+.1*Math.sin(d/9);
+const V=C.map((c,i)=>{const r=rng(i*7919+13);let n=0;return d3.range(D).map(d=>{n=.7*n+.3*(r()*2-1);return Math.max(.05,c[3]*prof(c[4],d)*(1+.45*n)/22)})});
+const S=V.map(a=>{let t=0;return a.map(v=>t+=v)});
+const fd=d=>new Date(2026,9,1+Math.round(d)).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const val=(i,t)=>{const a=Math.floor(t),b=Math.min(D-1,a+1),f=t-a;return V[i][a]*(1-f)+V[i][b]*f};
+const $=id=>document.getElementById(id);
+const st=$('stage'),sky=$('sky'),gl=$('gl'),sx=sky.getContext('2d'),g=gl.getContext('2d'),tip=$('tip');
+const rc=$('rc'),rn=$('rn'),rl=$('rl'),rs=$('rs'),pp=$('pp'),sl=$('sl'),dt=$('dt'),rh=$('rh'),ol=$('ol');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
+function sprite(stops){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);stops.forEach(([o,k])=>gr.addColorStop(o,k));x.fillStyle=gr;x.fillRect(0,0,128,128);return c}
+const EMB=sprite([[0,'rgba(255,214,170,1)'],[.06,'rgba(255,140,60,.85)'],[.3,'rgba(230,75,28,.3)'],[.65,'rgba(170,40,15,.07)'],[1,'rgba(140,25,10,0)']]);
+const AMB=sprite([[0,'rgba(255,232,200,1)'],[.12,'rgba(255,180,95,.75)'],[.4,'rgba(220,120,45,.18)'],[1,'rgba(160,80,20,0)']]);
+const COOL=sprite([[0,'rgba(225,238,250,1)'],[.16,'rgba(160,198,230,.55)'],[.45,'rgba(95,145,195,.12)'],[1,'rgba(60,100,150,0)']]);
+const SMOKE=sprite([[0,'rgba(205,188,170,.42)'],[.5,'rgba(180,165,150,.16)'],[1,'rgba(160,145,130,0)']]);
+const pr=d3.geoOrthographic().precision(.6).clipAngle(90),path=d3.geoPath(pr,g),grat=d3.geoGraticule10();
+let W=800,H=700,R=300,cx=400,cy=350,dpr=1,land=null,rot=[-80,-20,0],day=D-1,sel=0,shown=0,playing=false,hovering=false,drag=null,vel=0,tween=null,lastI=-1e9,lastT=0,lastDay=-1;
+const vis=[],P=[];
+fetch('land.json').then(r=>r.json()).then(w=>{land=topojson.feature(w,w.objects.land)}).catch(()=>{});
+function geo(){if(W>=1180){R=Math.min(H*.4,W*.24);cx=W*.49;cy=H*.47}else if(W>=640){R=Math.min(H*.38,W*.33);cx=W*.6;cy=H*.5}else{R=Math.min(W*.47,H*.29);cx=W*.5;cy=H*.64}}
+function stars(){sx.setTransform(dpr,0,0,dpr,0,0);sx.clearRect(0,0,W,H);const r=rng(42);for(let k=0;k<Math.round(W*H/5200);k++){sx.globalAlpha=.12+r()*.45;sx.fillStyle=r()<.15?'#ffd9b0':'#cfe0f5';const z=.4+r()*1.1;sx.beginPath();sx.arc(r()*W,r()*H,z/2+.2,0,7);sx.fill()}sx.globalAlpha=1}
+function size(){const b=st.getBoundingClientRect();W=b.width;H=b.height;dpr=Math.min(2,devicePixelRatio||1);for(const c of[sky,gl]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}geo();stars()}
+const ro=new ResizeObserver(size);ro.observe(st);size();
+function frame(){
+pr.scale(R).translate([cx,cy]).rotate(rot);
+g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+let gr=g.createRadialGradient(cx,cy,R*.97,cx,cy,R*1.24);gr.addColorStop(0,'rgba(100,145,205,.34)');gr.addColorStop(.3,'rgba(70,110,170,.12)');gr.addColorStop(1,'rgba(40,70,120,0)');
+g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R*1.24,0,7);g.fill();
+gr=g.createRadialGradient(cx-R*.35,cy-R*.42,R*.05,cx,cy,R);gr.addColorStop(0,'#111c2c');gr.addColorStop(1,'#060a11');
+g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+g.beginPath();path(grat);g.strokeStyle='rgba(160,190,230,.05)';g.lineWidth=.6;g.stroke();
+if(land){g.beginPath();path(land);g.fillStyle='#1c2633';g.fill();g.strokeStyle='rgba(150,180,215,.26)';g.lineWidth=.6;g.stroke()}
+const k=R/300,ctr=[-rot[0],-rot[1]];
+for(const p of P){const d=d3.geoDistance([p.lo,p.la],ctr);if(d>1.5)continue;const xy=pr([p.lo,p.la]);const a=Math.sin(Math.PI*p.age/p.life)*p.a*Math.min(1,(1.5-d)/.3),z=(26+p.age*.05)*k*p.s;g.globalAlpha=a;g.drawImage(SMOKE,xy[0]-z/2,xy[1]-z/2,z,z)}
+g.globalAlpha=1;
+gr=g.createRadialGradient(cx,cy,R*.5,cx,cy,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');
+g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+g.beginPath();g.arc(cx,cy,R,0,7);g.strokeStyle='rgba(140,180,230,.22)';g.lineWidth=1;g.stroke();
+g.globalCompositeOperation='lighter';vis.length=0;
+for(let i=0;i<N;i++){const c=C[i],d=d3.geoDistance([c[2],c[1]],ctr);if(d>1.53)continue;const xy=pr([c[2],c[1]]),v=val(i,day),e=Math.min(1,(1.53-d)/.3);let s,z,a;
+if(v<1.5){s=COOL;z=(9+v*9)*k;a=.6}else if(v<5){s=AMB;z=(14+v*8)*k;a=.5}else{s=EMB;z=(16+v*8)*k;a=.4}
+g.globalAlpha=a*e;g.drawImage(s,xy[0]-z/2,xy[1]-z/2,z,z);vis.push([xy[0],xy[1],Math.max(9,z*.18),i])}
+g.globalCompositeOperation='source-over';g.globalAlpha=1;
+const c=C[sel];if(d3.geoDistance([c[2],c[1]],ctr)<1.5){const xy=pr([c[2],c[1]]);g.beginPath();g.arc(xy[0],xy[1],14*k+3,0,7);g.strokeStyle='rgba(255,217,176,.85)';g.lineWidth=1.5;g.stroke()}
+}
+function spawn(dt){if(reduce||P.length>420)return;for(let i=0;i<N;i++){const v=val(i,day);if(v<3.5)continue;if(Math.random()<v*dt*.00011){const c=C[i],r=Math.random();P.push({lo:c[2]+(Math.random()-.5)*.6,la:c[1]+(Math.random()-.5)*.6,age:0,life:2600+r*2600,dl:.0009+r*.0008,dy:(Math.random()-.5)*.0005,s:.7+Math.random()*.8,a:Math.min(.6,.1+v*.03)})}}}
+function drift(dt){for(let j=P.length-1;j>=0;j--){const p=P[j];p.age+=dt;p.lo+=p.dl*dt;p.la+=p.dy*dt;if(p.age>p.life)P.splice(j,1)}}
+function readout(dtm){const v=val(sel,day);shown+=(v-shown)*Math.min(1,dtm*.006);rn.textContent=shown.toFixed(1);rs.textContent=Math.round(S[sel][Math.round(day)]).toLocaleString('en-US')+' since Oct 1';rl.textContent="cigarettes' worth of air on "+fd(day);dt.textContent=fd(day)}
+function rank(){const d=Math.round(day);if(d===lastDay)return;lastDay=d;const o=d3.range(N).sort((a,b)=>V[b][d]-V[a][d]).slice(0,6),mx=V[o[0]][d];rh.textContent='Heaviest air on '+fd(d);
+ol.innerHTML=o.map((i,n)=>'<li><button class="row'+(i===sel?' on':'')+'" data-i="'+i+'"><span class="n">'+(n+1)+'</span><span class="c">'+C[i][0].replace(/</g,'&lt;')+'</span><span class="v">'+V[i][d].toFixed(1)+'</span><span class="bar"><i style="width:'+(V[i][d]/mx*100).toFixed(1)+'%"></i></span></button></li>').join('')}
+function select(i,fly){sel=i;rc.textContent=C[i][0];lastDay=-1;rank();if(!fly)return;let tl=-C[i][2];while(tl-rot[0]>180)tl-=360;while(tl-rot[0]<-180)tl+=360;const f=d3.interpolate(rot.slice(),[tl,-Math.max(-55,Math.min(55,C[i][1]))*.85,0]);tween={f,t0:performance.now(),ms:reduce?1:1100};vel=0;lastI=performance.now()}
+function hit(e){const b=gl.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=1e9;for(const v of vis){const d=Math.hypot(v[0]-x,v[1]-y);if(d<=v[2]&&d<bd){bd=d;best=v}}return best?{i:best[3],x,y}:null}
+function hover(e){const h=hit(e);hovering=!!h;if(!h){tip.style.display='none';return}const i=h.i;tip.innerHTML='<b>'+C[i][0].replace(/</g,'&lt;')+'</b> '+val(i,day).toFixed(1)+' cigarettes';tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(W-w-6,h.x+14))+'px';tip.style.top=Math.max(6,h.y-44)+'px'}
+gl.addEventListener('pointerdown',e=>{gl.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,r:rot.slice(),moved:false,lx:e.clientX,t:performance.now()};tween=null;vel=0;lastI=performance.now();gl.classList.add('drag')});
+gl.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;const s=90/R,now=performance.now();rot=[drag.r[0]+dx*s,Math.max(-70,Math.min(70,drag.r[1]-dy*s)),0];vel=(e.clientX-drag.lx)*s/Math.max(8,now-drag.t);drag.lx=e.clientX;drag.t=now;lastI=now;tip.style.display='none';return}hover(e)});
+gl.addEventListener('pointerup',e=>{gl.classList.remove('drag');const d=drag;drag=null;lastI=performance.now();if(d&&!d.moved){vel=0;const h=hit(e);if(h)select(h.i,true)}});
+gl.addEventListener('pointerleave',()=>{if(!drag){tip.style.display='none';hovering=false}});
+ol.addEventListener('click',e=>{const b=e.target.closest('.row');if(b)select(+b.dataset.i,true)});
+function stop(){playing=false;pp.innerHTML=PLAY;pp.setAttribute('aria-label','Play the season')}
+pp.addEventListener('click',()=>{if(playing){stop();return}if(day>=D-1.01)day=0;playing=true;pp.innerHTML=PAUSE;pp.setAttribute('aria-label','Pause the season')});
+sl.addEventListener('input',()=>{stop();day=+sl.value;rank()});
+function loop(ts){const dtm=Math.min(50,ts-(lastT||ts));lastT=ts;
+if(tween){const u=Math.min(1,(ts-tween.t0)/tween.ms);rot=tween.f(d3.easeCubicInOut(u));if(u>=1)tween=null}
+else if(!drag){if(Math.abs(vel)>.0005){rot[0]+=vel*dtm;vel*=.93}else if(!reduce&&!hovering&&ts-lastI>5000)rot[0]+=.003*dtm}
+if(playing){day=Math.min(D-1,day+dtm*.0075);sl.value=day.toFixed(2);rank();if(day>=D-1)stop()}
+spawn(dtm);drift(dtm);readout(dtm);frame();requestAnimationFrame(loop)}
+for(let w=0;w<6000&&!reduce;w+=16){spawn(16);drift(16)}
+select(0,false);requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

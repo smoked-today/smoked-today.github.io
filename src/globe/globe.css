@@ -1,0 +1,39 @@
+/* Globe stage, after design-reference/globe-preview.html */
+.globe-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.globe-stage .gl { cursor: grab; touch-action: pan-y; }
+.globe-stage .gl.drag { cursor: grabbing; }
+.g-read { position: absolute; left: var(--pad); top: clamp(18px, 4vh, 40px); pointer-events: none; max-width: 21rem; text-shadow: 0 2px 18px rgba(5, 7, 12, 0.9); }
+.g-kicker { font: 800 20px/1 var(--display); letter-spacing: 0.02em; color: var(--mute); margin: 0 0 clamp(14px, 4vh, 40px); }
+.g-city { font: 800 clamp(34px, 4.6vw, 52px)/1 var(--display); margin: 0; }
+.g-num { font: 800 clamp(80px, 12vw, 160px)/0.88 var(--display); color: var(--ember); font-variant-numeric: tabular-nums lining-nums; margin: 0.06em 0 0.1em; }
+.g-lbl { margin: 0; font-size: 17px; max-width: 20rem; text-wrap: balance; }
+.g-sub { margin: 0.4rem 0 0; color: var(--mute); font-size: 15px; }
+.g-open { pointer-events: auto; display: inline-block; margin-top: 10px; font-size: 14px; }
+.g-tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 14px; white-space: nowrap; display: none; z-index: 3; }
+.g-tip b { font-weight: 600; }
+.g-ctrl { position: absolute; right: var(--pad); top: clamp(18px, 4vh, 40px); display: flex; gap: 8px; align-items: center; z-index: 2; }
+.g-zoom { display: flex; border: 1px solid var(--line); border-radius: 999px; background: rgba(9, 13, 21, 0.6); overflow: hidden; }
+.g-zoom button { width: 40px; height: 36px; border: 0; background: none; color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.g-zoom button + button { border-left: 1px solid var(--line); }
+.g-zoom button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
+.g-zoom button:disabled { color: rgba(233, 237, 242, 0.3); cursor: default; }
+.g-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 8px 14px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; pointer-events: none; opacity: 0; transition: opacity 0.25s; z-index: 3; }
+.g-hint.on { opacity: 1; }
+.g-proj { border: 1px solid var(--line); background: rgba(9, 13, 21, 0.6); border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; font-size: 14px; color: var(--ink); }
+.g-proj:hover { border-color: rgba(255, 217, 176, 0.4); }
+.g-rail { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px var(--pad) clamp(16px, 3vh, 30px); display: flex; align-items: center; gap: 16px; background: linear-gradient(to top, rgba(5, 7, 12, 0.95) 30%, rgba(5, 7, 12, 0)); }
+.g-play { flex: none; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255, 106, 43, 0.65); background: rgba(255, 106, 43, 0.14); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.g-play:hover { background: rgba(255, 106, 43, 0.26); }
+.g-play svg { width: 20px; height: 20px; fill: var(--hot); }
+.g-track { flex: 1; }
+.g-track input { width: 100%; accent-color: var(--ember); height: 28px; margin: 0; cursor: pointer; }
+.g-ticks { position: relative; height: 18px; font-size: 13px; color: var(--mute); }
+.g-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.g-ticks span:first-child { transform: none; }
+.g-date { flex: none; font: 800 30px/1 var(--display); min-width: 4.4ch; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) {
+  .g-num { font-size: 84px; }
+  .g-kicker { margin-bottom: 12px; font-size: 17px; }
+  .g-ctrl { top: auto; bottom: 108px; }
+  .g-date { font-size: 24px; }
+}

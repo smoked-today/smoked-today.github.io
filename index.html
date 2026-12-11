@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{t:page_title}}</title>
+<meta name="description" content="{{t:page_desc}}">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!--ssr:head-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Smoked Today">
+<meta property="og:title" content="{{t:page_title}}">
+<meta property="og:description" content="{{t:page_desc}}">
+<meta name="twitter:card" content="summary_large_image">
+<!--/ssr:head-->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><b>Smoked</b> Today</a>
+  <a class="toplink" href="/methodology/">{{t:how_it_works}}</a>
+</header>
+
+<main>
+<section class="hero" id="hero" aria-labelledby="city">
+  <p class="loc" id="loc" aria-live="polite">&nbsp;</p>
+  <!--ssr:hero-->
+  <h1 class="city" id="city">Delhi</h1>
+  <p class="num" id="num" aria-live="off"><span id="num-main">0.0</span><span class="num-tail" id="num-tail" aria-hidden="true"></span></p>
+  <p class="lbl"><span id="lbl">{{t:hero_label}}</span><span class="lbl-sub" id="lbl-sub">{{t:hero_label_sub}}</span></p>
+  <p class="yday" id="yday">&nbsp;</p>
+  <!--/ssr:hero-->
+  <p class="meta"><span id="updated"></span><span class="dot">·</span><span>{{t:hero_estimate_note}}</span><span class="dot">·</span><a href="/methodology/">{{t:how_it_works}}</a></p>
+  <p class="stale" id="stale" hidden></p>
+
+  <div class="share" id="share" hidden></div>
+  <img class="share-preview" id="share-preview" width="1080" height="1350" alt="" hidden>
+
+  <div class="search" id="search">
+    <p class="search-msg" id="search-msg" hidden></p>
+    <label class="sr" for="q">{{t:search_label}}</label>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.92 12.1l4.24 4.24-1.42 1.42-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="{{t:search_placeholder}}" role="combobox" aria-expanded="false" aria-controls="q-list" aria-autocomplete="list">
+      <button class="locate" id="locate" type="button" aria-label="{{t:use_location}}" title="{{t:use_location}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v3.07A7 7 0 0 1 18.93 11H22v2h-3.07A7 7 0 0 1 13 18.93V22h-2v-3.07A7 7 0 0 1 5.07 13H2v-2h3.07A7 7 0 0 1 11 5.07V2Zm1 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></button>
+    </div>
+    <ul class="results" id="q-list" role="listbox" hidden></ul>
+  </div>
+</section>
+
+<section class="globe-section" id="globe-section" aria-label="{{t:globe_title}}">
+  <div class="globe-stage" id="globe-stage"><p class="globe-wait">{{t:globe_loading}}</p></div>
+</section>
+
+<section class="board" id="board" aria-labelledby="board-h">
+  <div class="board-head">
+    <h2 id="board-h">{{t:board_title}}</h2>
+    <div class="tabs" role="tablist" aria-label="{{t:board_region}}">
+      <button role="tab" id="tab-in" aria-selected="true" aria-controls="board-list">{{t:board_india}}</button>
+      <button role="tab" id="tab-w" aria-selected="false" aria-controls="board-list">{{t:board_world}}</button>
+    </div>
+  </div>
+  <p class="board-sub" id="board-sub"></p>
+  <ol class="board-list" id="board-list" role="tabpanel" aria-labelledby="board-h"></ol>
+</section>
+
+<section class="trend" id="trend" aria-labelledby="trend-h">
+  <h2 id="trend-h">{{t:trend_title_plain}}</h2>
+  <div class="winter">
+    <p class="winter-k">{{t:trend_winter}}</p>
+    <p class="winter-n" id="winter-n">&nbsp;</p>
+    <p class="winter-sub" id="winter-sub">&nbsp;</p>
+  </div>
+  <p class="trend-desc" id="trend-desc">{{t:trend_desc}}</p>
+  <div class="chart" id="chart"></div>
+  <details class="trend-table"><summary id="trend-table-s">{{t:trend_table}}</summary><div id="trend-table"></div></details>
+</section>
+</main>
+
+<footer class="foot">
+  <p>{{t:footer_estimates}}</p>
+  <p><a href="/methodology/">{{t:footer_method}}</a> · {{t:footer_data}}</p>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

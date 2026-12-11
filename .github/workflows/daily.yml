@@ -1,0 +1,115 @@
+name: Daily data + deploy
+
+on:
+  schedule:
+    # CAMS global runs at 00Z and 12Z; the 12Z run is usually on Open-Meteo by ~21:40 UTC.
+    # 22:20 UTC = 03:50 IST: India's previous day is complete and the forecast is fresh.
+    # For every 12 hours, add the 00Z run (available ~09:40 UTC):
+    #   - cron: '20 10 * * *'
+    - cron: '20 22 * * *'
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: 'Run the (resumable) backfill since Oct 1 before the daily fetch'
+        type: boolean
+        default: false
+      skip_fetch:
+        description: 'Skip fetching; rebuild and redeploy from committed data only'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # commit data/history.csv
+  actions: write # keepalive: re-enable this workflow
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Last good hourly data (.cache/latest.json) from the previous run.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: latest-${{ github.run_id }}
+          restore-keys: latest-
+
+      - name: Backfill
+        if: ${{ inputs.backfill }}
+        continue-on-error: true
+        timeout-minutes: 180
+        run: npm run backfill
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+
+      - name: Fetch today's data
+        id: fetch
+        if: ${{ !inputs.skip_fetch }}
+        # A failed fetch must not stop the deploy: the site then shows the last good data.
+        continue-on-error: true
+        timeout-minutes: 45
+        run: npm run daily
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+
+      - name: Commit history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.csv
+          if git diff --cached --quiet; then echo "No new data"; exit 0; fi
+          git commit -m "data: $(date -u +%F) daily PM2.5"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
+
+      - uses: actions/cache/save@v4
+        if: ${{ hashFiles('.cache/latest.json') != '' }}
+        with:
+          path: .cache
+          key: latest-${{ github.run_id }}
+
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      - name: Build site
+        run: npm run build
+        env:
+          # Override with a repository variable SITE_URL when using a custom domain.
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      # GitHub disables schedules after 60 days without repo activity. The daily data
+      # commit counts as activity; re-enabling via the API resets the timer regardless.
+      - name: Keepalive
+        if: ${{ github.event_name == 'schedule' }}
+        continue-on-error: true
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
