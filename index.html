@@ -22,6 +22,7 @@
 </header>
 
 <main>
+<div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
 <section class="hero" id="hero" aria-labelledby="city">
   <p class="loc" id="loc" aria-live="polite">&nbsp;</p>
   <!--ssr:hero-->
@@ -52,7 +53,8 @@
   <div class="globe-stage" id="globe-stage"><p class="globe-wait">{{t:globe_loading}}</p></div>
 </section>
 
-<section class="board" id="board" aria-labelledby="board-h">
+<div class="panels">
+<section class="board panel" id="board" aria-labelledby="board-h">
   <div class="board-head">
     <h2 id="board-h">{{t:board_title}}</h2>
     <div class="tabs" role="tablist" aria-label="{{t:board_region}}">
@@ -64,7 +66,7 @@
   <ol class="board-list" id="board-list" role="tabpanel" aria-labelledby="board-h"></ol>
 </section>
 
-<section class="trend" id="trend" aria-labelledby="trend-h">
+<section class="trend panel" id="trend" aria-labelledby="trend-h">
   <h2 id="trend-h">{{t:trend_title_plain}}</h2>
   <div class="winter">
     <p class="winter-k">{{t:trend_winter}}</p>
@@ -75,6 +77,7 @@
   <div class="chart" id="chart"></div>
   <details class="trend-table"><summary id="trend-table-s">{{t:trend_table}}</summary><div id="trend-table"></div></details>
 </section>
+</div>
 </main>
 
 <footer class="foot">

@@ -47,6 +47,7 @@ function draw() {
   const last = n - 1;
 
   let s = `<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('trend_desc')}">`;
+  s += `<defs><linearGradient id="bar-hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa060"/><stop offset="1" stop-color="#e2501a"/></linearGradient><linearGradient id="bar-lo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,106,43,.55)"/><stop offset="1" stop-color="rgba(255,106,43,.18)"/></linearGradient></defs>`;
   for (let v = 0; v <= top + 1e-9; v += step) {
     s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(233,237,242,${v === 0 ? 0.25 : 0.07})"/>`;
     s += `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#8f99a8">${nf1.format(v).replace(/\.0$/, '')}</text>`;
@@ -58,7 +59,7 @@ function draw() {
     const h = Math.max(1, (v / top) * ih);
     const r = Math.min(4, w / 2, h);
     const y0 = m.t + ih;
-    const fill = i === peak || i === last ? '#ff6a2b' : 'rgba(255,106,43,.62)';
+    const fill = i === peak || i === last ? 'url(#bar-hi)' : 'url(#bar-lo)';
     s += `<path d="M${x},${y0}V${y0 - h + r}Q${x},${y0 - h} ${x + r},${y0 - h}H${x + w - r}Q${x + w},${y0 - h} ${x + w},${y0 - h + r}V${y0}Z" fill="${fill}"/>`;
   });
   // Direct labels: peak and latest only.
