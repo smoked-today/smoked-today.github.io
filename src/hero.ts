@@ -64,6 +64,9 @@ export function renderHero(c: CityData, summary: Summary | null) {
   // Data a day or so old: "today" comes from the older run's forecast, and yesterday from its hours.
   const y = L.dayIndex >= 1 ? L.prevDay : c.yesterday;
   heroState.yesterday = y;
+  // Set now, not on the first tick: the share image may be drawn before the count-up ends
+  // (rAF is paused in background tabs while timers still fire).
+  heroState.value = L.sofar;
   if (L.dayIndex >= 1 && updatedAt) {
     st.textContent = t('stale_warning', { ago: ago(updatedAt) });
     st.hidden = false;
