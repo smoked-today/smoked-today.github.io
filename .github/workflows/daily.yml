@@ -90,6 +90,8 @@ jobs:
         env:
           # Override with a repository variable SITE_URL when using a custom domain.
           SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+          # Repository variable; leave unset for no analytics beacon.
+          CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

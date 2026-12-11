@@ -57,6 +57,7 @@ Useful variables:
 | Variable | Used by | Meaning |
 |---|---|---|
 | `SITE_URL` | build | Public URL of the site, e.g. `https://smokedtoday.in` or `https://you.github.io/smoked-today`. Sets the base path and the absolute URLs that link previews need. |
+| `CF_ANALYTICS_TOKEN` | build | Cloudflare Web Analytics site token. When set, the cookieless beacon is added to every page. Set it as a repository variable for the deploy. |
 | `OPEN_METEO_API_KEY` | daily, backfill | Optional paid key. When set, requests go to `customer-air-quality-api.open-meteo.com`. |
 | `OPEN_METEO_HOST` | daily, backfill | Override the API host (e.g. if Open-Meteo gives you a different customer host). |
 | `OG_LIMIT` | og | Only make preview images for the N largest cities; the rest use `og-default.png`. Use this if builds get slow. |
